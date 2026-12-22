@@ -1,13 +1,17 @@
 import { useState } from 'react'
-import axios from 'axios'
 import { Mail, Phone, MapPin, ArrowRight } from 'lucide-react'
 import { motion } from 'framer-motion'
+import emailjs from '@emailjs/browser'
 
 const contacts = [
   { icon: Mail, label: 'Email', value: 'omkar.a.wadkar@gmail.com', href: 'mailto:omkar.a.wadkar@gmail.com' },
   { icon: Phone, label: 'Phone', value: '+91 9975287998', href: 'tel:+919975287998' },
   { icon: MapPin, label: 'Location', value: 'Pune, Maharashtra, India' },
 ]
+
+const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'YOUR_SERVICE_ID'
+const EMAILJS_CONTACT_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_CONTACT_TEMPLATE_ID || 'YOUR_CONTACT_TEMPLATE_ID'
+const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'YOUR_PUBLIC_KEY'
 
 export default function ContactSection() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
@@ -17,7 +21,13 @@ export default function ContactSection() {
     e.preventDefault()
     setStatus('loading')
     try {
-      await axios.post('/api/contact', formData)
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_CONTACT_TEMPLATE_ID, {
+        from_name: formData.name,
+        from_email: formData.email,
+        subject: formData.subject,
+        message: formData.message,
+        to_email: 'omkar.a.wadkar@gmail.com',
+      }, EMAILJS_PUBLIC_KEY)
       setStatus('success')
       setFormData({ name: '', email: '', subject: '', message: '' })
     } catch {
@@ -157,7 +167,7 @@ export default function ContactSection() {
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="btn btn-solid w-full text-sm"
+                className="btn btn-solid w-full"
               >
                 {status === 'loading' ? 'Sending...' : (
                   <>

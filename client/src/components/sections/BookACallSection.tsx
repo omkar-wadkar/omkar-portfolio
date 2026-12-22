@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Clock, ArrowRight } from 'lucide-react'
 import { motion } from 'framer-motion'
-import axios from 'axios'
+import emailjs from '@emailjs/browser'
 
 function getDates() {
   const dates = []
@@ -30,6 +30,10 @@ function formatTime(d: Date) {
   return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
 }
 
+const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'YOUR_SERVICE_ID'
+const EMAILJS_BOOKING_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_BOOKING_TEMPLATE_ID || 'YOUR_BOOKING_TEMPLATE_ID'
+const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'YOUR_PUBLIC_KEY'
+
 export default function BookACallSection() {
   const dates = getDates()
   const timeSlots = getTimeSlots()
@@ -45,12 +49,20 @@ export default function BookACallSection() {
     if (!timeToBook) return
     setStatus('loading')
     try {
-      const payload = {
-        date: selectedDate.toISOString(),
-        time: timeToBook.toISOString(),
-        reason,
-      }
-      await axios.post('/api/book-call', payload)
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_BOOKING_TEMPLATE_ID, {
+        date: selectedDate.toLocaleDateString('en-US', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        }),
+        time: timeToBook.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        reason: reason || 'Not specified',
+        to_email: 'omkar.a.wadkar@gmail.com',
+      }, EMAILJS_PUBLIC_KEY)
       setStatus('success')
     } catch {
       setStatus('error')
@@ -67,7 +79,6 @@ export default function BookACallSection() {
       </div>
 
       <div className="grid md:grid-cols-12 gap-12">
-        {/* Left: Date selector */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
@@ -75,7 +86,7 @@ export default function BookACallSection() {
           className="md:col-span-5 space-y-8"
         >
           <div className="card">
-            <h3 className="text-[#3b82f6] font-medium mb-6 tracking-tight uppercase text-xs">Select Date</h3>
+            <h3 className="text-[#3b82f6] font-semibold mb-6 tracking-tight uppercase text-sm">Select Date</h3>
             <div className="flex gap-3 overflow-x-auto pb-4 no-scrollbar">
               {dates.map((d) => {
                 const isSelected = selectedDate.toDateString() === d.toDateString()
@@ -101,7 +112,6 @@ export default function BookACallSection() {
           </div>
         </motion.div>
 
-        {/* Right: Time slots + reason + book now */}
         <motion.div
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
@@ -109,7 +119,7 @@ export default function BookACallSection() {
           className="md:col-span-7"
         >
           <div className="card p-10">
-            <h3 className="text-[#3b82f6] font-medium mb-6 tracking-tight uppercase text-xs">Select Time Slot</h3>
+            <h3 className="text-[#3b82f6] font-semibold mb-6 tracking-tight uppercase text-sm">Select Time Slot</h3>
 
             <div className="space-y-3 mb-8">
               {timeSlots.map((slot) => {
@@ -138,7 +148,6 @@ export default function BookACallSection() {
               })}
             </div>
 
-            {/* Custom time input */}
             <div className="space-y-3 mb-8">
               <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Or Enter Custom Time</label>
               <div className="flex gap-3">
@@ -158,7 +167,7 @@ export default function BookACallSection() {
             </div>
 
             <div className="space-y-3">
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Reason For Call</label>
+              <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Reason For Call</label>
               <textarea
                 rows={4}
                 className="w-full px-4 py-3 rounded-lg border border-gray-700 bg-[#020617] text-[#e2e8f0] placeholder-gray-500 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-all"
