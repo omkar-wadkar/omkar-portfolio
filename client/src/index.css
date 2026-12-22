@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-[#020617] text-[#e2e8f0] antialiased selection:bg-[#3b82f6] selection:text-white;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4 {
+    @apply font-semibold tracking-tight text-[#e2e8f0];
+  }
+  h1 {
+    @apply text-5xl md:text-7xl leading-tight;
+  }
+  h2 {
+    @apply text-3xl md:text-5xl leading-tight;
+  }
+  h3 {
+    @apply text-xl md:text-2xl;
+  }
+  p {
+    @apply text-base leading-relaxed;
+  }
+  a {
+    @apply text-inherit no-underline hover:no-underline;
+  }
+  * {
+    outline: none;
+  }
+}
+
+@layer components {
+  .nav-link {
+    @apply text-base font-medium text-gray-400 hover:text-white transition-colors;
+  }
+  .section-heading {
+    @apply text-4xl md:text-5xl font-semibold tracking-tight mb-2;
+  }
+  .section-intro {
+    @apply text-lg text-gray-400 max-w-2xl mb-16 leading-relaxed;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-8 py-4 rounded-md font-semibold text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-solid {
+    @apply btn bg-[#3b82f6] text-white hover:bg-blue-600 shadow-lg shadow-blue-500/25;
+  }
+  .btn-ghost {
+    @apply btn border border-gray-600 text-white hover:bg-gray-800 hover:border-[#3b82f6];
+  }
+  .card {
+    @apply bg-gray-800/50 border border-gray-700 rounded-2xl p-10 hover:border-[#3b82f6]/50 transition-all duration-300;
+  }
+  .section {
+    @apply py-32 px-8 max-w-6xl mx-auto;
+  }
+  .label-sm {
+    @apply text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 block;
+  }
+  .value-main {
+    @apply text-base font-medium text-[#e2e8f0];
+  }
+  .text-muted {
+    @apply text-gray-400 text-sm;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
